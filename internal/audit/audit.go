@@ -64,8 +64,13 @@ func (l *Logger) Rotate(newPath string) error {
 	if err != nil {
 		return err
 	}
-	// leak old handle
+	// 先换上再关旧的：logger 始终可用，且旧句柄必须释放，
+	// 否则 Windows 上旧文件被进程占用、删不掉，得等进程退出。
+	old := l.f
 	l.f = f
 	l.path = newPath
+	if old != nil {
+		return old.Close()
+	}
 	return nil
 }
